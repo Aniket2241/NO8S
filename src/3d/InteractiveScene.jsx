@@ -1,17 +1,17 @@
 import { useEffect, useRef } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 
-function FloatingShape() {
+function FloatingShape({ reduceMotion }) {
   const groupRef = useRef(null)
   const pointerRef = useRef({ x: 0, y: 0 })
   const motionEnabledRef = useRef(true)
 
   useEffect(() => {
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
-    motionEnabledRef.current = !motionPreference.matches
+    motionEnabledRef.current = !reduceMotion && !motionPreference.matches
 
     function handleMotionChange(event) {
-      motionEnabledRef.current = !event.matches
+      motionEnabledRef.current = !reduceMotion && !event.matches
     }
 
     function handlePointerMove(event) {
@@ -27,7 +27,7 @@ function FloatingShape() {
       else motionPreference.removeListener(handleMotionChange)
       window.removeEventListener('pointermove', handlePointerMove)
     }
-  }, [])
+  }, [reduceMotion])
 
   useFrame((state, delta) => {
     if (!groupRef.current) return
@@ -57,7 +57,7 @@ function FloatingShape() {
   )
 }
 
-function InteractiveScene() {
+function InteractiveScene({ reduceMotion = false, onCanvasCreated }) {
   return (
     <Canvas
       camera={{ position: [0, 0, 9], fov: 46 }}
@@ -65,9 +65,10 @@ function InteractiveScene() {
       gl={{ antialias: false, alpha: true, powerPreference: 'low-power' }}
       data-testid="scene-canvas"
       aria-hidden="true"
+      onCreated={(state) => onCanvasCreated?.(state.gl.domElement)}
     >
       <ambientLight intensity={0.8} />
-      <FloatingShape />
+      <FloatingShape reduceMotion={reduceMotion} />
     </Canvas>
   )
 }
